@@ -245,6 +245,12 @@ http.createServer(async (req, res) => {
       if (f && fs.existsSync(f) && fs.statSync(f).isFile()) return serveFile(res, f);
       return serveFile(res, path.join(PUB, "admin", "index.html"), "no-cache");
     }
+    // Asosiy parda sayti endi ERP ichida: ochiq sahifalar o'sha yerga yo'naltiriladi (admin va API joyida qoladi)
+    const MAIN = process.env.REDIRECT_TO === undefined ? "https://erp-master-e7or.onrender.com/parda/osiyo-home-collection" : process.env.REDIRECT_TO;
+    if (MAIN && req.method === "GET" && (url.pathname === "/" || url.pathname.endsWith(".html"))) {
+      res.writeHead(302, { Location: MAIN, "Cache-Control": "no-cache" });
+      return res.end();
+    }
     const f = safeJoin(PUB, url.pathname === "/" ? "index.html" : url.pathname);
     if (f && fs.existsSync(f) && fs.statSync(f).isFile()) return serveFile(res, f, f.endsWith(".html") ? "no-cache" : "public, max-age=300");
     return serveFile(res, path.join(PUB, "index.html"), "no-cache");
